@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="kiln">
+<title>応用食品科学 ◯✕演習トレーニング</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page-grid">
+
+  <header class="masthead">
+    <div class="masthead-title-block">
+      <p class="kicker">26年度 応用食品科学 · 第1回〜第7回 課題</p>
+      <h1 class="display-title">応用食品科学 ◯✕演習</h1>
+      <p class="subhead-moss">全88問ランダム出題・即時解説・振り返りトレーニング</p>
+    </div>
+    <div class="seal-stamp" aria-hidden="true">全八十八問</div>
+  </header>
+
+  <!-- VIEW 1: SETUP / HOME -->
+  <main id="view-setup" class="view-panel is-active" aria-label="演習設定">
+    <section class="metrics-grid" aria-label="学習履歴サマリー">
+      <div class="washi-card">
+        <p class="metric-label">収録◯✕問題数</p>
+        <p class="metric-value" id="stat-total-bank">88 問</p>
+        <p class="metric-note">第1回〜第7回 課題より抽出</p>
+      </div>
+      <div class="washi-card">
+        <p class="metric-label">累計演習数 / 正答率</p>
+        <p class="metric-value" id="stat-overall-rate">—</p>
+        <p class="metric-note" id="stat-overall-detail">まだ演習履歴はありません</p>
+      </div>
+      <div class="washi-card">
+        <p class="metric-label">要復習（直近不正解）</p>
+        <p class="metric-value" id="stat-missed-count">0 問</p>
+        <p class="metric-note" id="stat-missed-note">不正解の問題が自動で記録されます</p>
+      </div>
+    </section>
+
+    <section class="setup-section">
+      <div class="section-head">
+        <h2 class="section-title">出題条件を選んで開始</h2>
+        <span class="section-meta">ランダム順・即時判定</span>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">1. 出題数を選択</span>
+        <div class="count-grid" role="radiogroup" aria-label="出題数">
+          <button type="button" class="count-card is-selected" id="btn-count-10" onclick="selectCount(10)">
+            <span class="count-card-num">10 問</span>
+            <span class="count-card-sub">すきま時間の確認（約2〜3分）</span>
+          </button>
+          <button type="button" class="count-card" id="btn-count-30" onclick="selectCount(30)">
+            <span class="count-card-num">30 問</span>
+            <span class="count-card-sub">重点トレーニング（約7〜10分）</span>
+          </button>
+          <button type="button" class="count-card" id="btn-count-all" onclick="selectCount(88)">
+            <span class="count-card-num">全問（88問）</span>
+            <span class="count-card-sub">第1回〜第7回の全範囲総仕上げ</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="scope-row">
+        <div class="field-wrap">
+          <label for="scope-select" class="control-label">2. 出題範囲</label>
+          <select id="scope-select" class="select-input" onchange="onScopeChange(this.value)">
+            <option value="all">全範囲（第1回〜第7回 · 全88問）</option>
+            <option value="missed">要復習のみ（直近で不正解の問題）</option>
+            <option value="1">第1回 課題のみ（13問：食の歴史・栄養素）</option>
+            <option value="2">第2回 課題のみ（10問：肉・魚・乳・穀類タンパク質）</option>
+            <option value="3">第3回 課題のみ（10問：食品加工・乳化・乾燥・褐変）</option>
+            <option value="4">第4回 課題のみ（15問：製品開発・品質管理・殺菌）</option>
+            <option value="5">第5回 課題のみ（10問：おいしさ・味覚・うま味）</option>
+            <option value="6">第6回 課題のみ（15問：物性・コロイド・酵素・香気）</option>
+            <option value="7">第7回 課題のみ（15問：食料問題・フードロス・先端技術）</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-start-quiz" onclick="startQuiz()">
+          演習を開始する
+        </button>
+      </div>
+      <p id="setup-notice" class="metric-note" aria-live="polite"></p>
+    </section>
+
+    <section class="setup-section">
+      <div class="section-head">
+        <h2 class="section-title">回別の収録問題数と学習状況</h2>
+        <span class="section-meta" id="rounds-covered-meta">全7回</span>
+      </div>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>課題回</th>
+              <th>主なテーマ</th>
+              <th class="num">◯✕問題数</th>
+              <th class="num">解答済み</th>
+              <th class="num">直近正答率</th>
+            </tr>
+          </thead>
+          <tbody id="round-summary-tbody"></tbody>
+        </table>
+      </div>
+      <div class="action-row action-row--split">
+        <span class="section-meta">キーボード操作対応：◯ [O / 1]・✕ [X / 2]・次へ [Enter]</span>
+        <button type="button" class="btn btn-quiet" id="btn-reset-history" onclick="handleResetHistory(this)">
+          学習履歴をリセット
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- VIEW 2: ACTIVE QUIZ -->
+  <section id="view-quiz" class="view-panel" aria-label="演習画面">
+    <div class="quiz-topbar">
+      <div class="quiz-meta-row">
+        <span class="quiz-progress-text" id="quiz-progress-label">問題 1 / 10</span>
+        <div class="action-row">
+          <span class="tag" id="quiz-live-score">正解 0 / 0</span>
+          <button type="button" class="btn btn-quiet" id="btn-quit-quiz" onclick="handleQuitQuiz(this)">
+            終了して結果を見る
+          </button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="quiz-progress-bar"></div>
+      </div>
+    </div>
+
+    <div class="question-stage">
+      <article class="question-card" aria-live="polite">
+        <div class="question-header">
+          <span class="question-source-id" id="question-meta">第1回 課題 · 問1</span>
+          <span class="tag" id="question-topic">食の歴史・栄養</span>
+        </div>
+
+        <p class="question-prompt" id="question-text"></p>
+
+        <div class="ox-grid">
+          <button type="button" class="ox-btn" id="btn-answer-o" onclick="submitAnswer(true)">
+            <span class="ox-symbol" aria-hidden="true">◯</span>
+            <span class="ox-text-group">
+              <span class="ox-label">正しい（◯）</span>
+              <span class="ox-hint">Key: O / 1</span>
+            </span>
+          </button>
+          <button type="button" class="ox-btn" id="btn-answer-x" onclick="submitAnswer(false)">
+            <span class="ox-symbol" aria-hidden="true">✕</span>
+            <span class="ox-text-group">
+              <span class="ox-label">誤り（✕）</span>
+              <span class="ox-hint">Key: X / 2</span>
+            </span>
+          </button>
+        </div>
+
+        <div id="feedback-panel" class="feedback-panel" role="status">
+          <div class="feedback-verdict-row">
+            <h3 class="feedback-verdict" id="feedback-verdict"></h3>
+            <span class="feedback-answer-chip" id="feedback-answer-chip"></span>
+          </div>
+          <p class="feedback-explanation" id="feedback-explanation"></p>
+          <div class="quiz-next-row">
+            <span class="section-meta" id="feedback-shortcut-hint">Enter または Space で次へ</span>
+            <button type="button" class="btn btn-primary" id="btn-next-question" onclick="nextQuestion()">
+              次の問題へ
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- VIEW 3: SESSION RESULTS & FULL REVIEW -->
+  <section id="view-result" class="view-panel" aria-label="演習結果と解説">
+    <div class="section-head">
+      <h2 class="section-title">今回の演習結果</h2>
+      <span class="section-meta" id="result-mode-meta">10問セット</span>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="washi-card washi-card--accent-moss" id="result-score-card">
+        <p class="metric-label">正答数</p>
+        <p class="metric-value" id="result-score-value">0 / 0</p>
+        <p class="metric-note" id="result-score-note">お疲れさまでした</p>
+      </div>
+      <div class="washi-card">
+        <p class="metric-label">正答率</p>
+        <p class="metric-value" id="result-rate-value">0%</p>
+        <p class="metric-note" id="result-duration-note">所要時間 0分00秒</p>
+      </div>
+      <div class="washi-card">
+        <p class="metric-label">誤答数</p>
+        <p class="metric-value" id="result-wrong-value">0 問</p>
+        <p class="metric-note">下の解説で要点を確認できます</p>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button type="button" class="btn btn-primary" id="btn-retry-missed" onclick="retrySessionMissed()">
+        今回間違えた問題だけ再演習
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="restartSameSetup()">
+        同じ条件でもう一度
+      </button>
+      <button type="button" class="btn btn-quiet" onclick="backToSetup()">
+        条件選択へ戻る
+      </button>
+    </div>
+
+    <div class="washi-card">
+      <p class="metric-label">今回の課題回別 正答率</p>
+      <div id="result-round-bars" class="round-bars"></div>
+    </div>
+
+    <section class="setup-section">
+      <div class="section-head">
+        <h2 class="section-title">解答と解説の振り返り</h2>
+        <div class="filter-tabs" role="tablist" aria-label="振り返り絞り込み">
+          <button type="button" class="filter-tab is-active" id="tab-filter-all" onclick="setReviewFilter('all')">
+            すべて
+          </button>
+          <button type="button" class="filter-tab" id="tab-filter-wrong" onclick="setReviewFilter('wrong')">
+            不正解のみ
+          </button>
+          <button type="button" class="filter-tab" id="tab-filter-correct" onclick="setReviewFilter('correct')">
+            正解のみ
+          </button>
+        </div>
+      </div>
+      <div id="review-list" class="review-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    <span>出典：26年度 応用食品科学 第1回〜第7回 課題・例題資料（第1回 問12・13の多肢選択計算問題を除く全88問の◯✕問題を収録）</span>
+    <span>学習履歴はこのブラウザに自動保存されます</span>
+  </footer>
+
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
